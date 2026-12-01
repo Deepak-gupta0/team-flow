@@ -1,6 +1,7 @@
 "use client"
 import { Circle } from "lucide-react";
 import { useState } from "react";
+import "@/app/(app)/dashboard/dashboard.css";
 
 interface dueTaskModel {
   id: string;
@@ -35,6 +36,18 @@ const DueTasks = () => {
       priority: "Low",
       projectName: "Learn backend",
     },
+    {
+      id: "75208",
+      dayOrDate: "17 july",
+      priority: "Low",
+      projectName: "Learn backend",
+    },
+    {
+      id: "87891",
+      dayOrDate: "7 Aug",
+      priority: "Low",
+      projectName: "Learn backend",
+    },
   ]);
   const [taskSelector, setTaskSelector] = useState< string | null>(null); 
 
@@ -49,7 +62,7 @@ const DueTasks = () => {
         </p>
       </div>
 
-      <div className="due-task-list flex flex-col gap-2">
+      <div className="due-task-list flex flex-col gap-2 h-70 custom-scrollbar">
         {dueTasks.map((task) => (
           <div
             key={task.id}
