@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   images: {
+    qualities: [60, 75],
     remotePatterns: [
       {
         protocol: "https",
@@ -16,6 +17,7 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   turbopack: {
+    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
