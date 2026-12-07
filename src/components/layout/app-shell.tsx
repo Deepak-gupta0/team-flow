@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { Sidebar } from "./sidebar";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -8,7 +9,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div className="w-60 shrink-0 rounded-3xl border border-[#ECEDF2] bg-white p-3.5 shadow-shell" />
         }
       >
-        {/* <Sidebar /> */}
+        <Sidebar />
       </Suspense>
       <main className="flex min-w-0 flex-1 flex-col rounded-3xl border border-[#ECEDF2] bg-white p-6 shadow-shell">
         {children}

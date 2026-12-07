@@ -1,7 +1,7 @@
-import React from "react";
-import { useTeamFlow } from "@/context/teamflow-context";
+"use client";
+
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Link } from "lucide-react";
 import {
   CheckCircle2,
   FolderKanban,
@@ -13,10 +13,10 @@ import {
   Star,
   Zap,
 } from "lucide-react";
+import { useTeamFlow } from "@/context/teamflow-context";
 
-export default function Sidebar() {
+export function Sidebar() {
   const pathname = usePathname();
-
   const {
     projects,
     unreadCount,
@@ -28,7 +28,6 @@ export default function Sidebar() {
   } = useTeamFlow();
 
   const visibleProjects = projects.filter((p) => !p.archived).slice(0, 6);
-
   return (
     <aside
       className={`flex shrink-0 flex-col justify-between rounded-3xl border border-[#ECEDF2] bg-white p-3.5 shadow-shell transition-all duration-200 ${
@@ -200,9 +199,6 @@ export default function Sidebar() {
     </aside>
   );
 }
-
-
-
 
 function SidebarLink({
   href,
