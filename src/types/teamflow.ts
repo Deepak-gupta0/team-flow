@@ -1,3 +1,14 @@
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  roleTitle: string;
+  initials: string;
+  avatarBg: string;
+  avatarText: string;
+  timezone: string;
+}
+
 export interface Project {
   id: string;
   key: string;
@@ -7,23 +18,23 @@ export interface Project {
   updatedAtLabel: string;
   color: string;
   icon: "grid" | "smartphone" | "megaphone" | "palette" | "server" | "rocket";
-  // health: ProjectHealth;
+  health: ProjectHealth;
   starred: boolean;
   progress: number;
   taskCount: number;
-  // visibility: ProjectVisibility;
-  // category: ProjectCategory;
+  visibility: ProjectVisibility;
+  category: ProjectCategory;
   leadId: string;
   startDate?: string;
   dueDate?: string;
   archived?: boolean;
-  // members: ProjectMember[];
+  members: ProjectMember[];
 }
 
 
 export interface InboxNotification {
   id: string;
-  // type: NotificationType;
+  type: NotificationType;
   actorId: string;
   title: string;
   subtitle: string;
@@ -33,3 +44,31 @@ export interface InboxNotification {
   projectId?: string;
 }
 
+
+export interface Task {
+  id: string;
+  key: string;
+  projectId: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: Priority;
+  assigneeId: string;
+  dueDate: string; // Display string e.g. "Nov 8"
+  dueDateIso: string; // ISO e.g. "2026-11-08"
+  dueBucket: "today" | "this_week" | "later" | "overdue";
+  createdAtLabel: string;
+  subtasks: Subtask[];
+  comments: TaskComment[];
+  attachments: TaskAttachment[];
+  completed: boolean;
+}
+
+export interface ActivityItem {
+  id: string;
+  type: "assigned" | "comment" | "status" | "file";
+  title: string;
+  timeAgo: string;
+  unread?: boolean;
+  taskId?: string;
+}

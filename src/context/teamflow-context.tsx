@@ -1,17 +1,25 @@
 "use client";
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { InboxNotification, Project } from "@/types/teamflow";
-import { MOCK_INBOX_NOTIFICATIONS, MOCK_PROJECTS } from "@/data/mock-data";
+import { InboxNotification, Project, User } from "@/types/teamflow";
+import {
+  CURRENT_USER_ID,
+  MOCK_INBOX_NOTIFICATIONS,
+  MOCK_PROJECTS,
+  MOCK_USERS,
+} from "@/data/mock-data";
 import { updateProjectClient } from "@/services/project-service";
 
 interface TeamFlowContextValue {
   name: string;
+  currentUser: () => User;
   projects: Project[];
   notifications: InboxNotification[];
   unreadCount: number;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   openInviteModal: (projectId?: string) => void;
+  users: User[];
+  setUsers: (userId: string) => void;
 
   // Modals (UI state)
   createProjectModalOpen: boolean;
@@ -24,6 +32,7 @@ const TeamFlowContext = createContext<TeamFlowContextValue | null>(null);
 
 export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const name = "Deepak";
+  const [users, setUsers] = useState<User[]>(MOCK_USERS);
   const [projects, setProjects] = useState<Project[]>(MOCK_PROJECTS);
   const [notifications, setNotifications] = useState<InboxNotification[] | []>(
     MOCK_INBOX_NOTIFICATIONS,
@@ -58,6 +67,10 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     [projects],
   );
 
+  const currentUser = useCallback(() => {
+    return users.find((u) => u.id === CURRENT_USER_ID) ?? users[0];
+  }, [CURRENT_USER_ID]);
+
   return (
     <TeamFlowContext.Provider
       value={{
@@ -71,6 +84,9 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
         setCreateProjectModalOpen,
         toggleProjectStar,
         openInviteModal,
+        currentUser,
+        users,
+        setUsers
       }}
     >
       {children}

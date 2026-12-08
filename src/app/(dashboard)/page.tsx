@@ -1,7 +1,28 @@
-import React from 'react'
+import HomeDashboardClient from "@/features/dashboard/components/home-dashboard-client";
+import {
+  getCurrentUserServer,
+  getProjectsServer,
+  getTasksServer,
+} from "@/services/auth-service";
+import { getRecentActivityServer } from "@/services/notification-service";
+import React, { Suspense } from "react";
 
-export default function page() {
+export default async function page() {
+  const [user, projects, tasks, activity] = await Promise.all([
+    getCurrentUserServer(),
+    getProjectsServer(),
+    getTasksServer(),
+    getRecentActivityServer(),
+  ]);
+
   return (
-    <div>page</div>
-  )
+    <Suspense fallback={null}>
+      <HomeDashboardClient
+        initialActivity={activity}
+        initialProjects={projects}
+        initialTasks={tasks}
+        initialUser={user}
+      />
+    </Suspense>
+  );
 }
