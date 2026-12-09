@@ -1,25 +1,50 @@
 "use client";
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { InboxNotification, Project, User } from "@/types/teamflow";
+import {
+  ActivityItem,
+  InboxNotification,
+  Project,
+  Task,
+  TaskStatus,
+  User,
+} from "@/types/teamflow";
 import {
   CURRENT_USER_ID,
+  MOCK_ACTIVITY,
   MOCK_INBOX_NOTIFICATIONS,
   MOCK_PROJECTS,
+  MOCK_TASKS,
   MOCK_USERS,
 } from "@/data/mock-data";
 import { updateProjectClient } from "@/services/project-service";
+import { updateTaskClient } from "@/services/task-service";
+
+interface ToastMessage {
+  id: string;
+  message: string;
+}
 
 interface TeamFlowContextValue {
   name: string;
+  users: User[];
   currentUser: () => User;
   projects: Project[];
+  tasks: Task[];
+  activity: ActivityItem[];
   notifications: InboxNotification[];
+  globalSearch: string;
+  setGlobalSearch: (q: string) => void;
   unreadCount: number;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   openInviteModal: (projectId?: string) => void;
-  users: User[];
-  setUsers: (userId: string) => void;
+
+  //Toast
+  toast: ToastMessage | null;
+  showToast: (message: string) => void;
+
+  // TASKS
+  toggleTaskCompleted: (taskId: string) => void;
 
   // Modals (UI state)
   createProjectModalOpen: boolean;
@@ -34,6 +59,10 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const name = "Deepak";
   const [users, setUsers] = useState<User[]>(MOCK_USERS);
   const [projects, setProjects] = useState<Project[]>(MOCK_PROJECTS);
+  const [tasks, setTasks] = useState<Task[]>(MOCK_TASKS);
+  const [activity, setActivity] = useState<ActivityItem[]>(MOCK_ACTIVITY);
+  const [globalSearch, setGlobalSearch] = useState<string>("");
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [notifications, setNotifications] = useState<InboxNotification[] | []>(
     MOCK_INBOX_NOTIFICATIONS,
   );
@@ -44,20 +73,21 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const [inviteProjectId, setInviteProjectId] = useState<string | null>(null);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
 
-  const toggleProjectStar = useCallback(
-    async (projectId: string) => {
-      const target = projects.find((p) => p.id === projectId);
-      if (!target) return;
-      const nextStar = !target.starred;
-      setProjects((projectList) =>
-        projectList.map((p) =>
-          p.id === projectId ? { ...p, starred: nextStar } : p,
-        ),
-      );
-      await updateProjectClient(projectId, { starred: nextStar });
-    },
-    [projects],
-  );
+  const showToast = useCallback((message: string) => {
+    const id = String(Date.now());
+    setToast({ id, message });
+    setTimeout(() => {
+      setToast((prev) => (prev?.id === id ? null : prev));
+    }, 3000);
+  }, []);
+
+  const toggleProjectStar = useCallback( async(projectId: string) => {
+    const project = projects.find((p) => p.id === projectId);
+    if(!project) return;
+    const nextStarred = !(project?.starred);
+    setProjects((prev) => prev.map((p) => p.id === projectId ? {...p, starred: nextStarred} : p))
+    await updateProjectClient(projectId, {starred: nextStarred});
+  }, [])
 
   const openInviteModal = useCallback(
     (projectId?: string) => {
@@ -70,6 +100,41 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const currentUser = useCallback(() => {
     return users.find((u) => u.id === CURRENT_USER_ID) ?? users[0];
   }, [CURRENT_USER_ID]);
+
+  //TASKS FUNCTIONS METHODS.
+  const updateTaskUi = useCallback(
+    async (taskId: string, patch: Partial<Task>) => {
+      setTasks((prev) =>
+        prev.map((t) => {
+          if (t.id !== taskId) return t;
+          const nextStatus = patch.status ?? t.status;
+          const completed =
+            patch.completed !== undefined
+              ? patch.completed
+              : nextStatus === "Done"
+                ? true
+                : t.status === "Done"
+                  ? false
+                  : t.completed;
+          return { ...t, ...patch, completed };
+        }),
+      );
+      await updateTaskClient(taskId, patch);
+    },
+    [],
+  );
+
+  const toggleTaskCompleted = useCallback(async (taskId: string) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const updatedComplete = !task.completed;
+    const updatedStatus: TaskStatus = updatedComplete ? "Done" : "To Do"; // need to be fixed;
+    await updateTaskUi(task.id, {
+      completed: updatedComplete,
+      status: updatedStatus,
+    });
+    showToast(updatedComplete ? "Task marked as Done" : "Task reopened");
+  }, [showToast, tasks, updateTaskUi]);
 
   return (
     <TeamFlowContext.Provider
@@ -86,7 +151,13 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
         openInviteModal,
         currentUser,
         users,
-        setUsers
+        activity,
+        tasks,
+        globalSearch,
+        setGlobalSearch,
+        toggleTaskCompleted,
+        showToast,
+        toast 
       }}
     >
       {children}

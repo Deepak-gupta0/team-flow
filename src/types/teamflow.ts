@@ -1,3 +1,4 @@
+export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done" ;
 export interface User {
   id: string;
   name: string;

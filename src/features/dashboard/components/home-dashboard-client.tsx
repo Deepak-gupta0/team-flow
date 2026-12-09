@@ -14,10 +14,27 @@ export default function HomeDashboardClient({
   initialTasks,
   initialUser,
 }: HomeDashboardClientProps) {
+  const {
+    currentUser,
+    users,
+    projects,
+    tasks,
+    activity,
+    globalSearch,
+    toggleTaskCompleted,
+    toggleProjectStar,
+  } = useTeamFlow();
 
-  const {currentUser, users, projects, } = useTeamFlow();
-
-
+  const activeUser = currentUser ?? initialUser;
+  const activeProjects = projects.length ? projects : initialProjects;
+  const activeTasks = tasks.length ? tasks : initialTasks;
+  const activeActivity = activity.length ? activity : initialActivity;
+  const dueThisWeekCount = activeTasks.filter(
+    (t) =>
+      !(t.completed) && (t.dueBucket === "today" || t.dueBucket === "this_week"),
+  );
+  const overDueCount = activeTasks.filter((t) => t.dueBucket === "overdue").length;
+  
 
   return <div>HomeDashboardClient</div>;
 }
