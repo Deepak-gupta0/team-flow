@@ -27,7 +27,7 @@ interface ToastMessage {
 interface TeamFlowContextValue {
   name: string;
   users: User[];
-  currentUser: () => User;
+  currentUser: User;
   projects: Project[];
   tasks: Task[];
   activity: ActivityItem[];
@@ -45,6 +45,7 @@ interface TeamFlowContextValue {
 
   // TASKS
   toggleTaskCompleted: (taskId: string) => void;
+  openCreateTaskModal: (projectId?: string, status?: TaskStatus) => void;
 
   // Modals (UI state)
   createProjectModalOpen: boolean;
@@ -66,6 +67,14 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const [notifications, setNotifications] = useState<InboxNotification[] | []>(
     MOCK_INBOX_NOTIFICATIONS,
   );
+  //Task
+  const [createTaskModalOpen, setCreateTaskModalOpen] = useState(false);
+  const [createTaskDefaultProjectId, setCreateTaskDefaultProjectId] = useState<
+    string | null
+  >(null);
+  const [createTaskDefaultStatus, setCreateTaskDefaultStatus] =
+    useState<TaskStatus>("To Do");
+
   const unreadCount = notifications.filter((n) => n.unread).length;
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [createProjectModalOpen, setCreateProjectModalOpen] =
@@ -81,13 +90,17 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     }, 3000);
   }, []);
 
-  const toggleProjectStar = useCallback( async(projectId: string) => {
+  const toggleProjectStar = useCallback(async (projectId: string) => {
     const project = projects.find((p) => p.id === projectId);
-    if(!project) return;
-    const nextStarred = !(project?.starred);
-    setProjects((prev) => prev.map((p) => p.id === projectId ? {...p, starred: nextStarred} : p))
-    await updateProjectClient(projectId, {starred: nextStarred});
-  }, [])
+    if (!project) return;
+    const nextStarred = !project?.starred;
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === projectId ? { ...p, starred: nextStarred } : p,
+      ),
+    );
+    await updateProjectClient(projectId, { starred: nextStarred });
+  }, []);
 
   const openInviteModal = useCallback(
     (projectId?: string) => {
@@ -97,9 +110,7 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     [projects],
   );
 
-  const currentUser = useCallback(() => {
-    return users.find((u) => u.id === CURRENT_USER_ID) ?? users[0];
-  }, [CURRENT_USER_ID]);
+  const currentUser = users.find((u) => u.id === CURRENT_USER_ID) ?? users[0];
 
   //TASKS FUNCTIONS METHODS.
   const updateTaskUi = useCallback(
@@ -123,18 +134,28 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     },
     [],
   );
-
-  const toggleTaskCompleted = useCallback(async (taskId: string) => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (!task) return;
-    const updatedComplete = !task.completed;
-    const updatedStatus: TaskStatus = updatedComplete ? "Done" : "To Do"; // need to be fixed;
-    await updateTaskUi(task.id, {
-      completed: updatedComplete,
-      status: updatedStatus,
-    });
-    showToast(updatedComplete ? "Task marked as Done" : "Task reopened");
-  }, [showToast, tasks, updateTaskUi]);
+  const toggleTaskCompleted = useCallback(
+    async (taskId: string) => {
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const updatedComplete = !task.completed;
+      const updatedStatus: TaskStatus = updatedComplete ? "Done" : "To Do"; // need to be fixed;
+      await updateTaskUi(task.id, {
+        completed: updatedComplete,
+        status: updatedStatus,
+      });
+      showToast(updatedComplete ? "Task marked as Done" : "Task reopened");
+    },
+    [showToast, tasks, updateTaskUi],
+  );
+  const openCreateTaskModal = useCallback(
+    (projectId?: string, status: TaskStatus = "To Do") => {
+      setCreateTaskDefaultProjectId(projectId ?? projects[0]?.id ?? null);
+      setCreateTaskDefaultStatus(status);
+      setCreateTaskModalOpen(true);
+    },
+    [projects],
+  );
 
   return (
     <TeamFlowContext.Provider
@@ -157,7 +178,8 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
         setGlobalSearch,
         toggleTaskCompleted,
         showToast,
-        toast 
+        toast,
+        openCreateTaskModal,
       }}
     >
       {children}

@@ -1,4 +1,6 @@
 export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done" ;
+export type Priority = "Low" | "Medium" | "High";
+export type ProjectHealth = "On Track" | "At Risk" | "Off Track"; 
 export interface User {
   id: string;
   name: string;
