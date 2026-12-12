@@ -1,10 +1,24 @@
-"use client"
+"use client";
 import WorkspaceHeaderActions from "@/components/layout/topbar";
 import { AvatarStack } from "@/components/ui/avatar";
 import { HealthBadge, PriorityBadge } from "@/components/ui/badges";
 import { useTeamFlow } from "@/context/teamflow-context";
+import { useTaskDrawer } from "@/hooks/use-task-drawer";
 import { ActivityItem, Project, Task, User } from "@/types/teamflow";
-import { AlertTriangle, CalendarDays, Check, CheckCircle2, CircleCheck, CircleDot, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Star, UserPlus } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  CircleCheck,
+  CircleDot,
+  LayoutGrid,
+  MessageSquare,
+  MoreHorizontal,
+  Paperclip,
+  Star,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 
 interface HomeDashboardClientProps {
@@ -31,17 +45,22 @@ export default function HomeDashboardClient({
     toggleProjectStar,
   } = useTeamFlow();
 
+  const { openTask } = useTaskDrawer();
+
   const activeUser = currentUser ?? initialUser;
+  const firstName = activeUser.name.split(" ")?.[0];
   const activeProjects = projects.length ? projects : initialProjects;
   const activeTasks = tasks.length ? tasks : initialTasks;
   const activeActivity = activity.length ? activity : initialActivity;
   const dueThisWeekCount = activeTasks.filter(
     (t) =>
       !t.completed && (t.dueBucket === "today" || t.dueBucket === "this_week"),
-  );
+  ).length;
   const overDueCount = activeTasks.filter(
     (t) => t.dueBucket === "overdue",
   ).length;
+  const openTasksCount = activeTasks.filter((t) => !t.completed).length;
+  const completedCount = activeTasks.filter((t) => t.completed).length;
 
   const filteredDueSoon = activeTasks
     .filter((t) => !t.completed)
@@ -66,7 +85,7 @@ export default function HomeDashboardClient({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-[20px] font-semibold tracking-tight text-[#111827]">
-                {/* Good morning, {firstName} */}
+                Good morning, {firstName}
               </h1>
               <span className="h-2 w-2 rounded-full bg-[#10B981]" />
               {primaryProject && (
@@ -99,7 +118,7 @@ export default function HomeDashboardClient({
       </header>
 
       {/* 4 KPI Summary Cards */}
-      {/* <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={<CircleDot className="h-4 w-4 text-[#5B4DF0]" />}
           iconBg="bg-[#EEEAFF]"
@@ -112,7 +131,7 @@ export default function HomeDashboardClient({
           iconBg="bg-[#FFE9D2]"
           value={5 + dueThisWeekCount}
           label="Due this week"
-          sublabel={`${overdueCount + 2} overdue`}
+          sublabel={`${overDueCount + 2} overdue`}
         />
         <StatCard
           icon={<CheckCircle2 className="h-4 w-4 text-[#15803D]" />}
@@ -124,11 +143,11 @@ export default function HomeDashboardClient({
         <StatCard
           icon={<AlertTriangle className="h-4 w-4 text-[#E11D48]" />}
           iconBg="bg-[#FFE1E8]"
-          value={overdueCount + 2}
+          value={overDueCount + 2}
           label="Overdue"
           sublabel="Needs attention"
         />
-      </section> */}
+      </section>
 
       {/* Middle 2-column grid: My tasks due soon + Recent activity */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">

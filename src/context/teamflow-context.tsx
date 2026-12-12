@@ -17,7 +17,10 @@ import {
   MOCK_USERS,
 } from "@/data/mock-data";
 import { updateProjectClient } from "@/services/project-service";
-import { updateTaskClient } from "@/services/task-service";
+import {
+  addTaskCommentClient,
+  updateTaskClient,
+} from "@/services/task-service";
 
 interface ToastMessage {
   id: string;
@@ -38,6 +41,7 @@ interface TeamFlowContextValue {
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   openInviteModal: (projectId?: string) => void;
+  getUserById: (id: string) => User;
 
   //Toast
   toast: ToastMessage | null;
@@ -46,6 +50,9 @@ interface TeamFlowContextValue {
   // TASKS
   toggleTaskCompleted: (taskId: string) => void;
   openCreateTaskModal: (projectId?: string, status?: TaskStatus) => void;
+  updateTaskUi: (taskId: string, patch: Partial<Task>) => Promise<void>;
+  toggleSubtask: (taskId: string, subTaskId: string) => void;
+  addComment: (taskId: string, content: string) => Promise<void>;
 
   // Modals (UI state)
   createProjectModalOpen: boolean;
@@ -75,6 +82,24 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const [createTaskDefaultStatus, setCreateTaskDefaultStatus] =
     useState<TaskStatus>("To Do");
 
+  const toggleSubtask = useCallback(
+    async (taskId: string, subTaskId: string) => {
+      setTasks((prev) =>
+        prev.map((task) => {
+          if (task.id !== taskId) return task;
+          return {
+            ...task,
+            subtasks: task.subtasks.map((s) =>
+              s.id === subTaskId ? { ...s, completed: !s.completed } : s,
+            ),
+          };
+        }),
+      );
+      await updateTaskClient(taskId, {});
+    },
+    [],
+  );
+
   const unreadCount = notifications.filter((n) => n.unread).length;
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [createProjectModalOpen, setCreateProjectModalOpen] =
@@ -88,7 +113,7 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => {
       setToast((prev) => (prev?.id === id ? null : prev));
     }, 3000);
-  }, []);
+  }, [toast]);
 
   const toggleProjectStar = useCallback(async (projectId: string) => {
     const project = projects.find((p) => p.id === projectId);
@@ -100,7 +125,7 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
       ),
     );
     await updateProjectClient(projectId, { starred: nextStarred });
-  }, []);
+  }, [projects]);
 
   const openInviteModal = useCallback(
     (projectId?: string) => {
@@ -111,6 +136,10 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   );
 
   const currentUser = users.find((u) => u.id === CURRENT_USER_ID) ?? users[0];
+  const getUserById = useCallback((id: string) => {
+    const user = users.find((u) => u.id === id) ?? users[0];
+    return user;
+  }, []);
 
   //TASKS FUNCTIONS METHODS.
   const updateTaskUi = useCallback(
@@ -156,6 +185,24 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     },
     [projects],
   );
+  const addComment = useCallback(
+    async (taskId: string, content: string) => {
+      if (!content.trim()) return;
+      const newComment = await addTaskCommentClient(
+        taskId,
+        currentUser.id,
+        content.trim(),
+      );
+
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === taskId ? { ...t, comments: [...t.comments, newComment] } : t,
+        ),
+      );
+      showToast("Comment added");
+    },
+    [currentUser.id, showToast],
+  );
 
   return (
     <TeamFlowContext.Provider
@@ -180,6 +227,10 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
         showToast,
         toast,
         openCreateTaskModal,
+        getUserById,
+        updateTaskUi,
+        toggleSubtask,
+        addComment,
       }}
     >
       {children}

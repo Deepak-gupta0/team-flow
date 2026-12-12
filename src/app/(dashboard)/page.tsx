@@ -1,3 +1,4 @@
+import HomeDashBoardClientShimmerEffrect from "@/components/shimmer-effect/home-dashboard-client-shimmer-effect";
 import HomeDashboardClient from "@/features/dashboard/components/home-dashboard-client";
 import {
   getCurrentUserServer,
@@ -16,7 +17,7 @@ export default async function page() {
   ]);
 
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<HomeDashBoardClientShimmerEffrect />}>
       <HomeDashboardClient
         initialActivity={activity}
         initialProjects={projects}

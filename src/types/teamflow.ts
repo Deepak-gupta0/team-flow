@@ -47,6 +47,18 @@ export interface InboxNotification {
   projectId?: string;
 }
 
+export interface Subtask {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+export interface TaskComment {
+  id: string;
+  authorId: string;
+  content: string;
+  createdAtLabel: string;
+}
+
 
 export interface Task {
   id: string;
