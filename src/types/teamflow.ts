@@ -1,6 +1,14 @@
-export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done" ;
+export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done";
 export type Priority = "Low" | "Medium" | "High";
-export type ProjectHealth = "On Track" | "At Risk" | "Off Track"; 
+export type ProjectHealth = "On Track" | "At Risk" | "Off Track";
+export type ProjectVisibility = "private" | "public";
+export type ProjectRole = "Owner" | "Admin" | "Member" | "Viewer";
+
+export type ProjectCategory =
+  | "Software & Eng"
+  | "Design System"
+  | "Marketing Q4"
+  | "Operations";
 export interface User {
   id: string;
   name: string;
@@ -34,6 +42,10 @@ export interface Project {
   members: ProjectMember[];
 }
 
+export interface ProjectMember {
+  userId: string;
+  role: ProjectRole;
+}
 
 export interface InboxNotification {
   id: string;
@@ -58,8 +70,6 @@ export interface TaskComment {
   content: string;
   createdAtLabel: string;
 }
-
-
 export interface Task {
   id: string;
   key: string;
