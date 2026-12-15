@@ -31,15 +31,14 @@ export default function ProjectsListClient({
   ).filter((p) => !p.archived);
 
   const filteredProjects = useMemo(() => {
-  
     return activeProjects.filter((p) => {
-      !query.trim() ||
+      const matchesQuery =
+        !query.trim() ||
         p.name.toLowerCase().includes(query.toLowerCase()) ||
         p.description.toLowerCase().includes(query.toLowerCase());
-
-    const matchesHealth = healthFilter === "All" || p.health === healthFilter;
-
-    return activeProjects && matchesHealth;
+      const matchesHealth =
+        healthFilter === "All" || p.health === healthFilter;
+      return matchesQuery && matchesHealth;
     });
   }, [activeProjects, healthFilter, query]);
 

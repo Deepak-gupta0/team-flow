@@ -2,8 +2,8 @@ export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done";
 export type Priority = "Low" | "Medium" | "High";
 export type ProjectHealth = "On Track" | "At Risk" | "Off Track";
 export type ProjectVisibility = "private" | "public";
-export type ProjectRole = "Owner" | "Admin" | "Member" | "Viewer";
 
+export type ProjectRole = "Owner" | "Lead" | "Member";
 export type ProjectCategory =
   | "Software & Eng"
   | "Design System"
@@ -22,10 +22,10 @@ export interface User {
 
 export interface Project {
   id: string;
-  key: string;
+  key?: string;
   name: string;
   description: string;
-  workspace: string;
+  // workspace: string;
   updatedAtLabel: string;
   color: string;
   icon: "grid" | "smartphone" | "megaphone" | "palette" | "server" | "rocket";
@@ -34,8 +34,8 @@ export interface Project {
   progress: number;
   taskCount: number;
   visibility: ProjectVisibility;
-  category: ProjectCategory;
-  leadId: string;
+  category?: ProjectCategory;
+  leadId: string[];
   startDate?: string;
   dueDate?: string;
   archived?: boolean;
@@ -49,7 +49,7 @@ export interface ProjectMember {
 
 export interface InboxNotification {
   id: string;
-  type: NotificationType;
+  // type: NotificationType;
   actorId: string;
   title: string;
   subtitle: string;
@@ -85,7 +85,7 @@ export interface Task {
   createdAtLabel: string;
   subtasks: Subtask[];
   comments: TaskComment[];
-  attachments: TaskAttachment[];
+  // attachments: TaskAttachment[];
   completed: boolean;
 }
 
