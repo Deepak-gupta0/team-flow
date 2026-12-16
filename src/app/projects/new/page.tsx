@@ -29,6 +29,7 @@ const CATEGORIES: ProjectCategory[] = [
   "Design System",
   "Marketing Q4",
   "Operations",
+  "Others",
 ];
 /**
  * Full-page Create Project Wizard matching `createProject.png`.
@@ -36,6 +37,13 @@ const CATEGORIES: ProjectCategory[] = [
 
 export default function NewProjectWizardPage() {
   const router = useRouter();
+  const [errors, setErrors] = useState<string>("");
+  const [teamLeads, setTeamLeads] = useState<string[]>([
+    "GuptaJi@gmail.com",
+    "Hello@gmail.com",
+  ]);
+  const [userRole, setUserRole] = useState<ProjectRole>("Lead");
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -45,6 +53,19 @@ export default function NewProjectWizardPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
+  useEffect(() => {
+    setErrors("");
+    if (teamLeads.length > 1 && userRole === "Lead") {
+      setErrors(
+        "Max 2 leads are allowed. You are also included as a team lead.",
+      );
+      return;
+    }
+    if (teamLeads.length > 2) {
+      setErrors("Max 2 leads are allowed.");
+      return;
+    }
+  }, [teamLeads, userRole]);
 
   const { users, currentUser, createProject, showToast } = useTeamFlow();
 
@@ -61,13 +82,15 @@ export default function NewProjectWizardPage() {
   const [visibility, setVisibility] = useState<ProjectVisibility>("private");
 
   const [emailInput, setEmailInput] = useState<string>("");
-  const [emails, setEmails] = useState<string[]>([]);
+  const [emails, setEmails] = useState<string[]>([
+    "priyanshu@gmail.com",
+    "chandan@gmail.com",
+  ]);
   const [teamLeadEmailInput, setTeamLeadEmailInput] = useState<string>("");
-  const [teamLeads, setTeamLeads] = useState<string[]>([]);
-  const [userRole, setUserRole] = useState<ProjectRole>("Lead");
 
   const handleRoleChange = useCallback((newRole: ProjectRole) => {
     setUserRole(newRole);
+    console.log(userRole);
   }, []);
 
   const handleAddEmail = useCallback(() => {
@@ -78,7 +101,7 @@ export default function NewProjectWizardPage() {
   }, [emails, emailInput]);
 
   const handleAddTeamLeads = useCallback(() => {
-    if (teamLeads.length > 2) return;
+    if(errors) return;
     const trimmed = teamLeadEmailInput.trim();
     if (!trimmed || teamLeads.includes(trimmed)) return;
     setTeamLeads((prev) => [...prev, trimmed]);
@@ -103,15 +126,18 @@ export default function NewProjectWizardPage() {
       name: name.trim(),
       key: projectKey.trim() || "PRJ",
       description: description.trim(),
+      userRole: { userId: currentUser.email, role: userRole },
       color,
-      icon: "rocket",
-      visibility,
+      icon: "rocket", //need to be for specified
+      memberEmails: emails,
+      teamLeadEmails: teamLeads,
       category,
-      leadId,
       startDate,
       dueDate,
+      visibility,
     });
-    router.push(`/projects/${created.id}`);
+    console.log(created);
+    // router.push(`/projects/${created.id}`);
   };
 
   return (
@@ -317,7 +343,9 @@ export default function NewProjectWizardPage() {
                 </div>
 
                 <div>
-                  <p className="font-semibold text-[15px] text-gray-900">Member</p>
+                  <p className="font-semibold text-[15px] text-gray-900">
+                    Member
+                  </p>
                   <p className="text-xs text-gray-500">
                     Work on assigned tasks.
                   </p>
@@ -347,7 +375,9 @@ export default function NewProjectWizardPage() {
                 </div>
 
                 <div>
-                  <p className="font-semibold text-[15px] text-gray-900">Team Lead</p>
+                  <p className="font-semibold text-[15px] text-gray-900">
+                    Team Lead
+                  </p>
                   <p className="text-xs text-gray-500">
                     Manage team and tasks.
                   </p>
@@ -451,6 +481,8 @@ export default function NewProjectWizardPage() {
                   </div>
                   {teamLeads.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      <div className="text-red-600 text-xs">{errors}</div>
+
                       {teamLeads.map((email) => (
                         <span
                           key={email}
@@ -459,11 +491,12 @@ export default function NewProjectWizardPage() {
                           {email}
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
+                              setErrors("");
                               setTeamLeads((prev) =>
                                 prev.filter((item) => item !== email),
-                              )
-                            }
+                              );
+                            }}
                             className="text-[#8A8FA3] hover:text-[#111827]"
                           >
                             ×

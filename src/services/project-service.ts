@@ -1,16 +1,23 @@
-import { Project, ProjectCategory, ProjectVisibility } from "@/types/teamflow";
+import {
+  Project,
+  ProjectCategory,
+  ProjectMember,
+  ProjectRole,
+  ProjectVisibility,
+} from "@/types/teamflow";
 export interface CreateProjectInput {
   name: string;
-  key?: string;
+  key: string;
   description: string;
+  userRole: ProjectMember;
   color: string;
   icon: Project["icon"];
-  visibility?: ProjectVisibility;
+  memberEmails?: string[];
+  teamLeadEmails?: string[];
   category?: ProjectCategory;
-  leadId?: string;
   startDate?: string;
   dueDate?: string;
-  memberEmails?: string[];
+  visibility?: ProjectVisibility;
 }
 
 export async function updateProjectClient(
@@ -23,6 +30,7 @@ export async function updateProjectClient(
 export async function createProjectClient(
   input: CreateProjectInput,
 ): Promise<Project> {
+  // yaha par data format theek theek krke bhejna hai.
   /*
   // Uncomment when backend API is connected:
   return apiClient.post<Project>("/projects", input);
@@ -38,24 +46,35 @@ export async function createProjectClient(
       .toUpperCase() ||
     "PRJ";
 
+  const projectMembers: ProjectMember[] = input.memberEmails?.map((email) => ({
+    userId: email,
+    role: "Member",
+  })) ?? [];
+  const projectLeads: ProjectMember[] = input.teamLeadEmails?.map((email) => ({
+    userId: email,
+    role: "Lead",
+  })) ?? [];
+
+  const members = [...projectMembers, ...projectLeads, {...input.userRole}];
+  
+
   return {
     id: `proj-${Date.now()}`,
-    key: generatedKey,
     name: input.name,
+    key: generatedKey,
     description: input.description || "New team workspace project.",
-    workspace: "Acme Inc",
-    updatedAtLabel: "Updated just now",
     color: input.color,
     icon: input.icon,
-    health: "On Track",
+    members,
     starred: false,
     progress: 0,
     taskCount: 0,
     visibility: input.visibility ?? "private",
     category: input.category ?? "Software & Eng",
-    leadId: input.leadId ?? "user-deep",
     startDate: input.startDate,
     dueDate: input.dueDate,
-    members: [{ userId: input.leadId ?? "user-deep", role: "Owner" }],
+    health: "On Track",
+    updatedAt: "DTU 00.874/DJDHD",
+    createdAt: "DTU 00.874/DJDHD",
   };
 }

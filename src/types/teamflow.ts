@@ -8,7 +8,8 @@ export type ProjectCategory =
   | "Software & Eng"
   | "Design System"
   | "Marketing Q4"
-  | "Operations";
+  | "Operations"
+  | "Others";
 export interface User {
   id: string;
   name: string;
@@ -22,11 +23,10 @@ export interface User {
 
 export interface Project {
   id: string;
-  key?: string;
+  key: string;
   name: string;
   description: string;
   // workspace: string;
-  updatedAtLabel: string;
   color: string;
   icon: "grid" | "smartphone" | "megaphone" | "palette" | "server" | "rocket";
   health: ProjectHealth;
@@ -35,11 +35,12 @@ export interface Project {
   taskCount: number;
   visibility: ProjectVisibility;
   category?: ProjectCategory;
-  leadId: string[];
   startDate?: string;
   dueDate?: string;
   archived?: boolean;
   members: ProjectMember[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ProjectMember {
