@@ -16,7 +16,11 @@ import {
   MOCK_TASKS,
   MOCK_USERS,
 } from "@/data/mock-data";
-import { updateProjectClient } from "@/services/project-service";
+import {
+  createProjectClient,
+  CreateProjectInput,
+  updateProjectClient,
+} from "@/services/project-service";
 import {
   addTaskCommentClient,
   updateTaskClient,
@@ -53,6 +57,9 @@ interface TeamFlowContextValue {
   updateTaskUi: (taskId: string, patch: Partial<Task>) => Promise<void>;
   toggleSubtask: (taskId: string, subTaskId: string) => void;
   addComment: (taskId: string, content: string) => Promise<void>;
+
+  //PROJECTS SERVER CALL.
+  createProject: (input: CreateProjectInput) => Promise<Project>;
 
   // Modals (UI state)
   createProjectModalOpen: boolean;
@@ -107,25 +114,41 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   const [inviteProjectId, setInviteProjectId] = useState<string | null>(null);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
 
-  const showToast = useCallback((message: string) => {
-    const id = String(Date.now());
-    setToast({ id, message });
-    setTimeout(() => {
-      setToast((prev) => (prev?.id === id ? null : prev));
-    }, 3000);
-  }, [toast]);
+  const showToast = useCallback(
+    (message: string) => {
+      const id = String(Date.now());
+      setToast({ id, message });
+      setTimeout(() => {
+        setToast((prev) => (prev?.id === id ? null : prev));
+      }, 3000);
+    },
+    [toast],
+  );
 
-  const toggleProjectStar = useCallback(async (projectId: string) => {
-    const project = projects.find((p) => p.id === projectId);
-    if (!project) return;
-    const nextStarred = !project?.starred;
-    setProjects((prev) =>
-      prev.map((p) =>
-        p.id === projectId ? { ...p, starred: nextStarred } : p,
-      ),
-    );
-    await updateProjectClient(projectId, { starred: nextStarred });
-  }, [projects]);
+  const createProject = useCallback(
+    async (input: CreateProjectInput) => {
+      const created = await createProjectClient(input);
+      setProjects((prev) => [...prev, created]);
+      showToast(`Project "${created.name}" created`);
+      return created;
+    },
+    [showToast],
+  );
+
+  const toggleProjectStar = useCallback(
+    async (projectId: string) => {
+      const project = projects.find((p) => p.id === projectId);
+      if (!project) return;
+      const nextStarred = !project?.starred;
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === projectId ? { ...p, starred: nextStarred } : p,
+        ),
+      );
+      await updateProjectClient(projectId, { starred: nextStarred });
+    },
+    [projects],
+  );
 
   const openInviteModal = useCallback(
     (projectId?: string) => {
@@ -231,6 +254,7 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
         updateTaskUi,
         toggleSubtask,
         addComment,
+        createProject,
       }}
     >
       {children}

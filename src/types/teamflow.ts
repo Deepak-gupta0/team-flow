@@ -1,6 +1,15 @@
-export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done" ;
+export type TaskStatus = "To Do" | "In Progress" | "In Review" | "Done";
 export type Priority = "Low" | "Medium" | "High";
-export type ProjectHealth = "On Track" | "At Risk" | "Off Track"; 
+export type ProjectHealth = "On Track" | "At Risk" | "Off Track";
+export type ProjectVisibility = "private" | "public";
+
+export type ProjectRole = "Owner" | "Lead" | "Member";
+export type ProjectCategory =
+  | "Software & Eng"
+  | "Design System"
+  | "Marketing Q4"
+  | "Operations"
+  | "Others";
 export interface User {
   id: string;
   name: string;
@@ -17,8 +26,7 @@ export interface Project {
   key: string;
   name: string;
   description: string;
-  workspace: string;
-  updatedAtLabel: string;
+  // workspace: string;
   color: string;
   icon: "grid" | "smartphone" | "megaphone" | "palette" | "server" | "rocket";
   health: ProjectHealth;
@@ -26,18 +34,23 @@ export interface Project {
   progress: number;
   taskCount: number;
   visibility: ProjectVisibility;
-  category: ProjectCategory;
-  leadId: string;
+  category?: ProjectCategory;
   startDate?: string;
   dueDate?: string;
   archived?: boolean;
   members: ProjectMember[];
+  createdAt: string;
+  updatedAt: string;
 }
 
+export interface ProjectMember {
+  userId: string;
+  role: ProjectRole;
+}
 
 export interface InboxNotification {
   id: string;
-  type: NotificationType;
+  // type: NotificationType;
   actorId: string;
   title: string;
   subtitle: string;
@@ -58,8 +71,6 @@ export interface TaskComment {
   content: string;
   createdAtLabel: string;
 }
-
-
 export interface Task {
   id: string;
   key: string;
@@ -75,7 +86,7 @@ export interface Task {
   createdAtLabel: string;
   subtasks: Subtask[];
   comments: TaskComment[];
-  attachments: TaskAttachment[];
+  // attachments: TaskAttachment[];
   completed: boolean;
 }
 
