@@ -1,3 +1,4 @@
+import { MOCK_PROJECTS } from "@/data/mock-data";
 import {
   Project,
   ProjectCategory,
@@ -77,4 +78,21 @@ export async function createProjectClient(
     updatedAt: "DTU 00.874/DJDHD",
     createdAt: "DTU 00.874/DJDHD",
   };
+}
+
+export async function getProjectByIdServer(
+  projectId: string
+): Promise<Project | null> {
+  /*
+  // Uncomment when backend API is connected:
+  try {
+    return await apiClient.get<Project>(`/projects/${projectId}`, {
+      next: { revalidate: 30, tags: [`project-${projectId}`] },
+    });
+  } catch {
+    return null;
+  }
+  */
+
+  return MOCK_PROJECTS.find((p) => p.id === projectId) ?? null;
 }
