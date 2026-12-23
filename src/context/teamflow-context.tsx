@@ -23,6 +23,8 @@ import {
 } from "@/services/project-service";
 import {
   addTaskCommentClient,
+  createTaskClient,
+  CreateTaskInput,
   updateTaskClient,
 } from "@/services/task-service";
 
@@ -57,6 +59,14 @@ interface TeamFlowContextValue {
   updateTaskUi: (taskId: string, patch: Partial<Task>) => Promise<void>;
   toggleSubtask: (taskId: string, subTaskId: string) => void;
   addComment: (taskId: string, content: string) => Promise<void>;
+  setCreateTaskModalOpen: (open: boolean) => void;
+  createTaskModalOpen: boolean;
+  closeCreateTaskModal: () => void;
+  createTaskDefaultStatus: TaskStatus;
+  createTask: (input: CreateTaskInput) => Promise<Task>;
+
+  //projects functions
+  createTaskDefaultProjectId: string | null;
 
   //PROJECTS SERVER CALL.
   createProject: (input: CreateProjectInput) => Promise<Project>;
@@ -82,30 +92,13 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     MOCK_INBOX_NOTIFICATIONS,
   );
   //Task
-  const [createTaskModalOpen, setCreateTaskModalOpen] = useState(false);
+  const [createTaskModalOpen, setCreateTaskModalOpen] =
+    useState<boolean>(false);
   const [createTaskDefaultProjectId, setCreateTaskDefaultProjectId] = useState<
     string | null
   >(null);
   const [createTaskDefaultStatus, setCreateTaskDefaultStatus] =
     useState<TaskStatus>("To Do");
-
-  const toggleSubtask = useCallback(
-    async (taskId: string, subTaskId: string) => {
-      setTasks((prev) =>
-        prev.map((task) => {
-          if (task.id !== taskId) return task;
-          return {
-            ...task,
-            subtasks: task.subtasks.map((s) =>
-              s.id === subTaskId ? { ...s, completed: !s.completed } : s,
-            ),
-          };
-        }),
-      );
-      await updateTaskClient(taskId, {});
-    },
-    [],
-  );
 
   const unreadCount = notifications.filter((n) => n.unread).length;
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
@@ -165,6 +158,38 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   //TASKS FUNCTIONS METHODS.
+   const createTask = useCallback(
+    async (input: CreateTaskInput) => {
+      const proj = projects.find((p) => p.id === input.projectId);
+      const created = await createTaskClient(input, proj?.key ?? "TF");
+      setTasks((prev) => [created, ...prev]);
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === input.projectId
+            ? {
+                ...p,
+                taskCount: p.taskCount + 1,
+                updatedAtLabel: "Updated just now",
+              }
+            : p,
+        ),
+      );
+      setActivity((prev) => [
+        {
+          id: `act-${Date.now()}`,
+          type: "assigned",
+          title: `${currentUser.name.split(" ")[0]} created “${created.title}”`,
+          timeAgo: "Just now",
+          taskId: created.id,
+        },
+        ...prev,
+      ]);
+      showToast("Task created");
+      return created;
+    },
+    [currentUser.name, projects, showToast],
+  );
+
   const updateTaskUi = useCallback(
     async (taskId: string, patch: Partial<Task>) => {
       setTasks((prev) =>
@@ -226,6 +251,27 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
     },
     [currentUser.id, showToast],
   );
+  const closeCreateTaskModal = useCallback(() => {
+    setCreateTaskModalOpen(false);
+  }, []);
+
+  const toggleSubtask = useCallback(
+    async (taskId: string, subTaskId: string) => {
+      setTasks((prev) =>
+        prev.map((task) => {
+          if (task.id !== taskId) return task;
+          return {
+            ...task,
+            subtasks: task.subtasks.map((s) =>
+              s.id === subTaskId ? { ...s, completed: !s.completed } : s,
+            ),
+          };
+        }),
+      );
+      await updateTaskClient(taskId, {});
+    },
+    [],
+  );
 
   return (
     <TeamFlowContext.Provider
@@ -255,6 +301,13 @@ export function TeamFlowProvider({ children }: { children: React.ReactNode }) {
         toggleSubtask,
         addComment,
         createProject,
+        createTaskModalOpen,
+        setCreateTaskModalOpen,
+        closeCreateTaskModal,
+        createTaskDefaultProjectId,
+        createTaskDefaultStatus,
+        createTask,
+        
       }}
     >
       {children}

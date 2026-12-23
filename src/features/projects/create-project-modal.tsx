@@ -61,6 +61,11 @@ export function CreateProjectModal() {
       color,
       icon,
       memberEmails: emails,
+      key: "",
+      userRole: {
+        userId: "hello",
+        role: "Member",
+      },
     });
     setName("");
     setDescription("");

@@ -5,6 +5,7 @@ import { ToastViewport } from "../ui/toast";
 import SidebarShimmerEffect from "../shimmer-effect/sidebar-shimmer-effect";
 import TaskDetailDrawerShimmerEffect from "../shimmer-effect/task-detail-drawer-shimmer-effect";
 import { CreateProjectModal } from "@/features/projects/create-project-modal";
+import { CreateTaskModal } from "@/features/tasks/components/create-task-modal";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Suspense fallback={<TaskDetailDrawerShimmerEffect />}>
         <TaskDetailDrawer />
       </Suspense> 
-      {/* <CreateTaskModal /> */}
+      <CreateTaskModal />
       <CreateProjectModal />
       {/* <InviteMemberModal /> */}
       <ToastViewport /> 

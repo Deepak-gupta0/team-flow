@@ -306,7 +306,7 @@ export default function TaskDetailDrawer() {
           </div>
 
           {/* Attachments */}
-          <div>
+          {/* <div>
             <p className="mb-2 text-[12px] font-semibold text-[#111827]">
               Attachments
             </p>
@@ -341,7 +341,7 @@ export default function TaskDetailDrawer() {
                 Add
               </button>
             </div>
-          </div>
+          </div> */}
 
           {/* Comments */}
           <div>
